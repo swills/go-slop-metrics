@@ -1,0 +1,42 @@
+version: "3"
+
+tasks:
+  default:
+    desc: Lint, test, and build the project
+    cmds:
+      - task: lint
+      - task: test
+      - task: build
+      - task: plugin
+
+  fmt:
+    desc: Format all Go source files
+    cmds:
+      - golangci-lint fmt
+
+  lint:
+    desc: Lint the project
+    deps: [plugin]
+    cmds:
+      - golangci-lint run
+
+  test:
+    desc: Run the test suite with race detection
+    cmds:
+      - go test -race -shuffle=on -count=1 ./...
+
+  cover:
+    desc: Run tests and report coverage
+    cmds:
+      - go test -race -shuffle=on -count=1 -coverprofile=coverage.out ./...
+      - go tool cover -func=coverage.out
+
+  build:
+    desc: Build the command-line binary
+    cmds:
+      - go build -o go-slop-metrics ./cmd/go-slop-metrics
+
+  plugin:
+    desc: Build the golangci-lint plugin
+    cmds:
+      - CGO_ENABLED=1 go build -trimpath -buildmode=plugin -o go-slop-metrics.so ./plugin
