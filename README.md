@@ -61,12 +61,23 @@ SLOC means nonblank, non-comment physical source lines.
 
 ## Build
 
+To build the plugin for your installed `golangci-lint`, run this on first setup and after upgrades:
+
+```sh
+task plugin-sync
+# or: sh ./sync-plugin.sh
+```
+
+The script checks the exact Go compiler version, matches `golang.org/x/tools`, `golang.org/x/mod`, `golang.org/x/sync`, and `-trimpath` to the linter on `PATH`, then runs `go mod tidy` and builds the plugin. It updates `go.mod`, `go.sum`, and `go-slop-metrics.so` only after the linter loads the staged plugin using a temporary config.
+
+`task lint` builds the plugin with `task plugin-only` (also called `task plugin-sync`), then runs the `erosion` and `verbosity` analyzers alongside the other linters on this repository. This can update `go.mod` and `go.sum`. Both build targets run lint and tests:
+
 ```sh
 task build
 task plugin
 ```
 
-Or directly:
+To build directly with the current module versions (omit `-trimpath` if the linter was built without it):
 
 ```sh
 go build -o go-slop-metrics ./cmd/go-slop-metrics

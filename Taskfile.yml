@@ -4,8 +4,6 @@ tasks:
   default:
     desc: Lint, test, and build the project
     cmds:
-      - task: lint
-      - task: test
       - task: build
       - task: plugin
 
@@ -16,12 +14,14 @@ tasks:
 
   lint:
     desc: Lint the project
-    deps: [plugin]
+    deps: [plugin-only]
     cmds:
       - golangci-lint run
 
   test:
     desc: Run the test suite with race detection
+    run: once
+    deps: [lint]
     cmds:
       - go test -race -shuffle=on -count=1 ./...
 
@@ -33,10 +33,23 @@ tasks:
 
   build:
     desc: Build the command-line binary
+    deps: [test]
+    sources:
+      - '**/*.go'
+      - go.mod
+      - go.sum
+    generates:
+      - go-slop-metrics
     cmds:
       - go build -o go-slop-metrics ./cmd/go-slop-metrics
 
   plugin:
     desc: Build the golangci-lint plugin
+    deps: [test]
+
+  plugin-only:
+    aliases: [plugin-sync]
+    desc: Sync go.mod and go.sum with the installed golangci-lint, build the plugin, and verify it loads
+    run: once
     cmds:
-      - CGO_ENABLED=1 go build -trimpath -buildmode=plugin -o go-slop-metrics.so ./plugin
+      - sh ./sync-plugin.sh

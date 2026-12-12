@@ -23,15 +23,21 @@ jobs:
         with:
           go-version-file: go.mod
 
-      - name: Lint
+      - name: Build golangci-lint with the plugin's Go toolchain
         uses: golangci/golangci-lint-action@v9
         with:
-          version: v2.12.2
+          version: v2.16.0
+          install-mode: goinstall
+          install-only: true
+
+      - name: Build plugin and lint
+        run: |
+          sh ./sync-plugin.sh
+          golangci-lint config verify
+          golangci-lint run
 
       - name: Test
         run: go test -race -shuffle=on -count=1 ./...
 
-      - name: Build
-        run: |
-          go build -o go-slop-metrics ./cmd/go-slop-metrics
-          CGO_ENABLED=1 go build -trimpath -buildmode=plugin -o go-slop-metrics.so ./plugin
+      - name: Build CLI
+        run: go build -o go-slop-metrics ./cmd/go-slop-metrics

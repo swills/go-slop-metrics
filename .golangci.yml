@@ -68,6 +68,7 @@ linters:
     - revive
     - rowserrcheck
     - sloglint
+    - slopmetrics
     - spancheck
     - sqlclosecheck
     - staticcheck
@@ -110,6 +111,9 @@ linters:
           - musttag
           - wrapcheck
   settings:
+    custom:
+      slopmetrics:
+        path: ./go-slop-metrics.so
     nolintlint:
       require-explanation: true
       require-specific: true
