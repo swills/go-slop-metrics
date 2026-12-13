@@ -25,9 +25,11 @@ type Config struct {
 // DefaultConfig returns the default analyzer configuration.
 func DefaultConfig() Config {
 	return Config{
-		ComplexityThreshold: erosion.DefaultComplexityThreshold,
-		CloneMinLines:       verbosity.DefaultCloneMinLines,
-		MassThreshold:       0,
+		ErosionIncludeTests:   false,
+		VerbosityIncludeTests: false,
+		ComplexityThreshold:   erosion.DefaultComplexityThreshold,
+		CloneMinLines:         verbosity.DefaultCloneMinLines,
+		MassThreshold:         0,
 	}
 }
 
@@ -48,7 +50,8 @@ func NewAnalyzers(cfg Config) []*analysis.Analyzer {
 }
 
 //nolint:find-any // analysis.Analyzer requires an any result in its Run contract
-func newAnalyzer(name string, doc string, run func(*analysis.Pass) (any, error)) *analysis.Analyzer {
+func newAnalyzer(name, doc string, run func(*analysis.Pass) (any, error)) *analysis.Analyzer {
+	//nolint:exhaustruct_v5 // These analyzers use no flags, prerequisites or facts.
 	return &analysis.Analyzer{
 		Name:       name,
 		Doc:        doc,
@@ -71,24 +74,28 @@ func runErosionAnalyzer(cfg Config) func(*analysis.Pass) (any, error) {
 				return nil, fmt.Errorf("read source %q: %w", path, err)
 			}
 
-			for _, function := range erosion.AnalyzeFile(pass.Fset, file, contents) {
-				if function.Complexity <= cfg.ComplexityThreshold || function.Mass < cfg.MassThreshold {
-					continue
-				}
-
-				pass.Reportf(
-					function.Position,
-					"%s has cyclomatic complexity %d (> %d), SLOC %d, and erosion mass %.4f",
-					function.Name,
-					function.Complexity,
-					cfg.ComplexityThreshold,
-					function.SLOC,
-					function.Mass,
-				)
-			}
+			reportErosion(pass, cfg, erosion.AnalyzeFile(pass.Fset, file, contents))
 		}
 
 		return struct{}{}, nil
+	}
+}
+
+func reportErosion(pass *analysis.Pass, cfg Config, functions []erosion.Function) {
+	for _, function := range functions {
+		if function.Complexity <= cfg.ComplexityThreshold || function.Mass < cfg.MassThreshold {
+			continue
+		}
+
+		pass.Reportf(
+			function.Position,
+			"%s has cyclomatic complexity %d (> %d), SLOC %d, and erosion mass %.4f",
+			function.Name,
+			function.Complexity,
+			cfg.ComplexityThreshold,
+			function.SLOC,
+			function.Mass,
+		)
 	}
 }
 

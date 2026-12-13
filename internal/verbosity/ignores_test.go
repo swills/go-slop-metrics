@@ -50,7 +50,8 @@ func TestAnalyzeHonorsIgnoreDirectives(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
 
-			file := parseFile(t, "package sample\n"+test.comment+"func measured(value bool) bool { return value == true }\n")
+			snippet := "package sample\n" + test.comment + "func measured(value bool) bool { return value == true }\n"
+			file := parseFile(t, snippet)
 			report := Analyze([]source.File{file}, Config{CloneMinLines: 100})
 
 			if got := hasRule(report.Findings, ruleBooleanComparison); got != test.wantRule {

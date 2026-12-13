@@ -18,7 +18,9 @@ const (
 )
 
 func detectRules(files []source.File) []Finding {
-	findings := make([]Finding, 0, len(files)*2)
+	const estimatedFindingsPerFile = 2
+
+	findings := make([]Finding, 0, len(files)*estimatedFindingsPerFile)
 	for _, file := range files {
 		findings = append(findings, detectFileRules(file)...)
 	}
@@ -66,7 +68,9 @@ func detectFileRules(file source.File) []Finding {
 }
 
 func ifFindings(file source.File, statement *ast.IfStmt) []Finding {
-	findings := make([]Finding, 0, 2)
+	const maxIfFindings = 2
+
+	findings := make([]Finding, 0, maxIfFindings)
 
 	booleanReturn := isBooleanReturn(statement)
 	if booleanReturn {
@@ -141,7 +145,7 @@ func returnedBoolean(statement ast.Stmt) booleanResult {
 	case "true":
 		return booleanResult{value: true, valid: true}
 	case "false":
-		return booleanResult{valid: true}
+		return booleanResult{value: false, valid: true}
 	default:
 		return booleanResult{}
 	}
@@ -197,7 +201,7 @@ func immediateReturnFindings(file source.File, block *ast.BlockStmt) []Finding {
 	return findings
 }
 
-func immediateReturnPair(first ast.Stmt, second ast.Stmt) (*ast.AssignStmt, *ast.ReturnStmt, bool) {
+func immediateReturnPair(first, second ast.Stmt) (*ast.AssignStmt, *ast.ReturnStmt, bool) {
 	assignment, name, valid := singleTemporaryAssignment(first)
 	if !valid {
 		return nil, nil, false
@@ -240,11 +244,14 @@ func singleIdentifierReturn(statement ast.Stmt) (*ast.ReturnStmt, *ast.Ident, bo
 }
 
 func repeatedNilGuardFindings(file source.File, block *ast.BlockStmt) []Finding {
+	const minRepeatedGuards = 3
+
 	findings := make([]Finding, 0)
 
 	for start := 0; start < len(block.List); {
 		end := repeatedNilGuardRun(block.List, start)
-		if end-start < 3 {
+
+		if end-start < minRepeatedGuards {
 			start++
 
 			continue
@@ -337,7 +344,9 @@ func isSimpleNilOperand(expression ast.Expr) bool {
 }
 
 func repeatedGuardLines(file source.File, statements []ast.Stmt) []int {
-	lines := make([]int, 0, len(statements)*2)
+	const estimatedLinesPerGuard = 2
+
+	lines := make([]int, 0, len(statements)*estimatedLinesPerGuard)
 	for _, statement := range statements {
 		lines = append(lines, file.Lines(statement)...)
 	}
@@ -345,7 +354,7 @@ func repeatedGuardLines(file source.File, statements []ast.Stmt) []int {
 	return lines
 }
 
-func hasCommentBetween(file source.File, start token.Pos, end token.Pos) bool {
+func hasCommentBetween(file source.File, start, end token.Pos) bool {
 	for _, group := range file.AST.Comments {
 		if group.Pos() >= start && group.End() <= end {
 			return true
@@ -444,7 +453,7 @@ func calledName(expression ast.Expr) string {
 	}
 }
 
-func newRuleFinding(file source.File, node ast.Node, rule string, message string) Finding {
+func newRuleFinding(file source.File, node ast.Node, rule, message string) Finding {
 	position := file.FileSet.Position(node.Pos())
 
 	return Finding{

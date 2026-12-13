@@ -127,7 +127,7 @@ func TestScanRejectsInvalidSource(t *testing.T) {
 	}
 }
 
-func writeFile(t *testing.T, path string, contents string) {
+func writeFile(t *testing.T, path, contents string) {
 	t.Helper()
 
 	err := os.MkdirAll(filepath.Dir(path), 0o750)

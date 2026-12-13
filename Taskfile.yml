@@ -7,6 +7,25 @@ tasks:
       - task: build
       - task: plugin
 
+  check:
+    desc: Check staged files, module metadata, Go fixes, and the full build
+    cmds:
+      - silent: true
+        cmd: |
+          git diff --cached --no-renames --diff-filter=AMT --name-only --exit-code -- \
+            '.env*' '*/.env*' ':!*.env.example' '*.local.*' '*credentials.json' '*secrets.y*ml' \
+            '*.key' '*.pem' '*.p12' '*.so' '*.test' '*.exe' 'coverage.out' '.task' '.idea' '.omo' \
+            go-slop-metrics || { echo 'Unstage the private or generated files above.' >&2; exit 1; }
+          set -o pipefail
+          git diff --cached --no-ext-diff --no-textconv --no-color -U0 | awk '
+            /^\+-----BEGIN .*PRIVATE KEY-----/ || /^\+.*(gh[pousr]_|github_pat_)[a-zA-Z0-9_]{30}/ || /^\+[[:space:]]*path: .*\.\.\/.*\.so/ { found=1 }
+            END { if (found) { print "Review staged credentials or local plugin paths."; exit 1 } }'
+      - git diff --exit-code --name-only -- go.mod go.sum
+      - go mod tidy -diff
+      - go fix -diff ./...
+      - golangci-lint config verify
+      - PLUGIN_CHECK=1 task default
+
   fmt:
     desc: Format all Go source files
     cmds:

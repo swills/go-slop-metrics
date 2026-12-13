@@ -1,3 +1,4 @@
+// Command plugin exposes the erosion and verbosity analyzers to golangci-lint.
 package main
 
 import (
@@ -44,36 +45,38 @@ func parseConfig(value reflect.Value) (erosionplugin.Config, error) {
 			return cfg, fmt.Errorf("parse plugin settings: %w: key type %s", errUnsupportedConfig, key.Kind())
 		}
 
-		name, setting := key.String(), value.MapIndex(key)
-		switch strings.ToLower(name) {
-		case "erosion-include-tests", "verbosity-include-tests":
-			includeTests, err := parseBoolean(name, setting)
-			if err != nil {
-				return cfg, err
-			}
-
-			if strings.EqualFold(name, "erosion-include-tests") {
-				cfg.ErosionIncludeTests = includeTests
-			} else {
-				cfg.VerbosityIncludeTests = includeTests
-			}
-
-			continue
-		default:
-		}
-
-		number, err := parseNumber(name, setting)
-		if err != nil {
-			return cfg, err
-		}
-
-		err = applySetting(&cfg, name, number)
+		err := parseSetting(&cfg, key.String(), value.MapIndex(key))
 		if err != nil {
 			return cfg, err
 		}
 	}
 
 	return cfg, nil
+}
+
+func parseSetting(cfg *erosionplugin.Config, name string, setting reflect.Value) error {
+	switch strings.ToLower(name) {
+	case "erosion-include-tests", "verbosity-include-tests":
+		enabled, err := parseBoolean(name, setting)
+		if err != nil {
+			return err
+		}
+
+		if strings.EqualFold(name, "erosion-include-tests") {
+			cfg.ErosionIncludeTests = enabled
+		} else {
+			cfg.VerbosityIncludeTests = enabled
+		}
+
+		return nil
+	default:
+		number, err := parseNumber(name, setting)
+		if err != nil {
+			return err
+		}
+
+		return applySetting(cfg, name, number)
+	}
 }
 
 func applySetting(cfg *erosionplugin.Config, name string, number float64) error {

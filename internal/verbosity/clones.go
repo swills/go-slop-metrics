@@ -34,7 +34,9 @@ func detectClones(files []source.File, minLines int) []Finding {
 	findings := make([]Finding, 0)
 
 	for _, candidates := range groups {
-		if len(candidates) < 2 {
+		const minOccurrences = 2
+
+		if len(candidates) < minOccurrences {
 			continue
 		}
 
@@ -151,6 +153,7 @@ func exactHash(node ast.Node) string {
 
 func syntaxHash(node ast.Node, normalizeValues bool) string {
 	normalizer := astNormalizer{
+		output:          "",
 		identifiers:     make(map[string]int),
 		normalizeValues: normalizeValues,
 	}
@@ -166,6 +169,7 @@ type astNormalizer struct {
 	normalizeValues bool
 }
 
+// Visit serializes a node into the fingerprint used for clone detection.
 func (normalizer *astNormalizer) Visit(node ast.Node) ast.Visitor {
 	if node == nil {
 		normalizer.output += "}"

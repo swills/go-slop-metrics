@@ -5,19 +5,24 @@ linters:
     - asasalint
     - asciicheck
     - bidichk
+    - bodyclose
     - containedctx
     - contextcheck
     - copyloopvar
     - cyclop
     - decorder
     - dogsled
+    - dupl
     - dupword
     - durationcheck
+    - embeddedstructfieldcheck
     - err113
+    - errcheck
     - errchkjson
     - errname
     - errorlint
     - exhaustive
+    - exhaustruct_v5
     - exptostd
     - fatcontext
     - forbidigo
@@ -25,20 +30,29 @@ linters:
     - funlen
     - ginkgolinter
     - gocheckcompilerdirectives
+    - gochecknoglobals
     - gochecknoinits
     - gochecksumtype
     - gocognit
+    - goconst
     - gocritic
     - gocyclo
+    - godoclint
+    - godot
+    - godox
     - goheader
     - goprintffuncname
     - gosec
     - gosmopolitan
+    - govet
     - grouper
     - iface
     - importas
     - inamedparam
+    - ineffassign
     - interfacebloat
+    - intrange
+    - iotamixing
     - ireturn
     - lll
     - loggercheck
@@ -46,6 +60,7 @@ linters:
     - makezero
     - mirror
     - misspell
+    - mnd
     - modernize
     - musttag
     - nakedret
@@ -59,12 +74,14 @@ linters:
     - nolintlint
     - nonamedreturns
     - nosprintfhostport
+    - paralleltest
     - perfsprint
     - prealloc
     - predeclared
     - promlinter
     - protogetter
     - reassign
+    - recvcheck
     - revive
     - rowserrcheck
     - sloglint
@@ -79,6 +96,7 @@ linters:
     - tparallel
     - unconvert
     - unparam
+    - unqueryvet
     - unused
     - usestdlibvars
     - usetesting
@@ -90,26 +108,10 @@ linters:
     - zerologlint
   exclusions:
     rules:
-      - path: main.go
+      - path: _test\.go$
         linters:
-          - forbidigo
-      - path: _test\.go
-        linters:
-          - cyclop
-          - dupl
-          - dupword
-          - err113
-          - errcheck
-          - forbidigo
-          - forcetypeassert
+          - exhaustruct_v5
           - funlen
-          - gocognit
-          - gocyclo
-          - gosec
-          - lll
-          - maintidx
-          - musttag
-          - wrapcheck
   settings:
     custom:
       slopmetrics:
@@ -125,51 +127,8 @@ linters:
       lines: 75
     gocritic:
       enable-all: true
-      disabled-checks:
-         - paramTypeCombine
     govet:
       enable-all: true
-      enable:
-        - appends
-        - asmdecl
-        - assign
-        - atomic
-        - atomicalign
-        - bools
-        - buildtag
-        - cgocall
-        - composites
-        - copylocks
-        - deepequalerrors
-        - defers
-        - directive
-        - errorsas
-        - findcall
-        - framepointer
-        - httpresponse
-        - ifaceassert
-        - loopclosure
-        - lostcancel
-        - nilfunc
-        - nilness
-        - printf
-        - reflectvaluecompare
-        - shadow
-        - shift
-        - sigchanyzer
-        - slog
-        - sortslice
-        - stdmethods
-        - stringintconv
-        - structtag
-        - testinggoroutine
-        - tests
-        - timeformat
-        - unmarshal
-        - unreachable
-        - unsafeptr
-        - unusedresult
-        - unusedwrite
     iface:
       enable:
         - identical
@@ -181,128 +140,56 @@ linters:
     revive:
       enable-all-rules: true
       rules:
-        - name: package-comments
-          disabled: true
-        - name: blank-imports
-          disabled: true
-        - name: var-declaration
-          disabled: false
+        - name: line-length-limit
+          arguments:
+            - 120
+        - name: function-length
+          arguments:
+            - 50
+            - 75
+          exclude:
+            - TEST
+        - name: cyclomatic
+          arguments:
+            - 15
+        - name: cognitive-complexity
+          arguments:
+            - 15
+        - name: enforce-map-style
+          arguments:
+            - make
+        - name: exported
+          arguments:
+            - say-repetitive-instead-of-stutters
+            - check-private-receivers
+            - check-public-interface
+        - name: unhandled-error
+          arguments:
+            - ^bytes\.Buffer\.Write(String|Byte|Rune)?$
+            - ^strings\.Builder\.Write(String|Byte|Rune)?$
         - name: add-constant
           disabled: true
-        - name: line-length-limit
-          exclude: ["TEST"]
-          arguments: [120]
-        - name: function-length
-          exclude: ["TEST"]
-        - name: cognitive-complexity
-          exclude: ["TEST"]
-          arguments: [30]
-        - name: enforce-map-style
-          disabled: false
-          arguments:
-            - "make"
-        - name: exported
-          disabled: false
-          arguments:
-            - "say-repetitive-instead-of-stutters"
-            - "check-private-receivers"
-            - "check-public-interface"
-            - "disable-checks-on-constants"
-            - "disable-checks-on-methods"
-            - "disable-checks-on-types"
-            - "disable-checks-on-variables"
         - name: use-any
           disabled: true
-        - name: cyclomatic
-          arguments: [15]
-        - name: banned-characters
-          disabled: false
-        - name: argument-limit
-          disabled: false
-        - name: atomic
-          disabled: false
-        - name: time-naming
-          disabled: false
-        - name: call-to-gc
-          disabled: false
-        - name: comments-density
-          disabled: false
-        - name: confusing-naming
-          disabled: false
-        - name: constant-logical-expr
-          disabled: false
-        - name: datarace
-          disabled: false
-        - name: context-as-argument
-          disabled: false
-        - name: context-keys-type
-          disabled: false
-        - name: defer
-          severity: warning
-          disabled: false
-        - name: dot-imports
-          disabled: false
-        - name: empty-block
-          disabled: false
-        - name: error-naming
-          disabled: false
-        - name: error-return
-          disabled: false
-        - name: error-strings
-          disabled: false
-        - name: errorf
-          disabled: false
-        - name: increment-decrement
-          disabled: false
-        - name: range
-          disabled: false
-        - name: unreachable-code
-          disabled: false
-        - name: indent-error-flow
-          disabled: false
-        - name: superfluous-else
-          disabled: false
-        - name: unexported-return
-          disabled: false
-        - name: redefines-builtin-id
-          disabled: false
-        - name: receiver-naming
-          disabled: false
-        - name: var-naming
-          disabled: false
-        - name: unused-parameter
-          disabled: false
-        - name: function-result-limit
-          disabled: false
-        - name: identical-branches
-          disabled: false
-        - name: if-return
-          disabled: false
-        - name: import-alias-naming
-          disabled: false
-        - name: optimize-operands-order
-          disabled: false
-        - name: string-format
-          disabled: false
-        - name: string-of-int
-          disabled: false
-        - name: time-date
-          disabled: false
-        - name: time-equal
-          disabled: false
-        - name: unconditional-recursion
-          disabled: false
-        - name: unhandled-error
-          disabled: false
-        - name: use-fmt-print
-          disabled: false
-    usetesting:
-      context-background: false
-      context-todo: true
+    exhaustruct_v5:
+      allow-empty: true
+      allow-empty-declarations: true
+    ireturn:
+      allow:
+        - error
+        - stdlib
+    lll:
+      tab-width: 4
+    gocognit:
+      min-complexity: 15
+    gocyclo:
+      min-complexity: 15
+
 issues:
   max-issues-per-linter: 0
   max-same-issues: 0
   uniq-by-line: false
+
 formatters:
   enable:
     - gci
@@ -313,4 +200,5 @@ formatters:
       sections:
         - standard
         - default
-        - prefix(github.com/swills/go-slop-metrics)
+        - localmodule
+      custom-order: true

@@ -492,7 +492,9 @@ func TestAnalyzeSortsFindingsByPath(t *testing.T) {
 		t.Fatalf("source.Parse(a.go) error = %v", err)
 	}
 
-	second, err := source.Parse("z.go", []byte("package sample\nfunc second(value bool) bool { return value == true }\n"))
+	second, err := source.Parse("z.go", []byte(
+		"package sample\nfunc second(value bool) bool { return value == true }\n",
+	))
 	if err != nil {
 		t.Fatalf("source.Parse(z.go) error = %v", err)
 	}

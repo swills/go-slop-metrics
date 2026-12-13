@@ -36,7 +36,7 @@ func fileIgnoreDirectives(file source.File) []ignoreDirective {
 	for _, group := range file.AST.Comments {
 		for _, comment := range group.List {
 			matches := ignorePattern.FindStringSubmatch(comment.Text)
-			if len(matches) != 2 {
+			if matches == nil {
 				continue
 			}
 

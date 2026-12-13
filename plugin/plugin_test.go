@@ -6,12 +6,20 @@ import (
 	"testing"
 )
 
+const (
+	erosionIncludeTestsKey   = "erosion-include-tests"
+	verbosityIncludeTestsKey = "verbosity-include-tests"
+	complexityThresholdKey   = "complexity-threshold"
+	cloneMinLinesKey         = "clone-min-lines"
+	massThresholdKey         = "mass-threshold"
+)
+
 func TestParseConfigIncludesTests(t *testing.T) {
 	t.Parallel()
 
 	settings := map[string]any{
-		"erosion-include-tests":   true,
-		"verbosity-include-tests": true,
+		erosionIncludeTestsKey:   true,
+		verbosityIncludeTestsKey: true,
 	}
 
 	cfg, err := parseConfig(reflect.ValueOf(settings))
@@ -32,9 +40,9 @@ func TestParseConfigAcceptsUnsignedNumbers(t *testing.T) {
 	t.Parallel()
 
 	settings := map[string]any{
-		"complexity-threshold": uint(12),
-		"clone-min-lines":      uint16(6),
-		"mass-threshold":       uint32(30),
+		complexityThresholdKey: uint(12),
+		cloneMinLinesKey:       uint16(6),
+		massThresholdKey:       uint32(30),
 	}
 
 	cfg, err := parseConfig(reflect.ValueOf(settings))
@@ -67,33 +75,33 @@ func TestNew(t *testing.T) {
 		{
 			name: "numeric settings",
 			conf: map[string]any{
-				"complexity-threshold":    12,
-				"clone-min-lines":         6,
-				"mass-threshold":          30.5,
-				"erosion-include-tests":   true,
-				"verbosity-include-tests": true,
+				complexityThresholdKey:   12,
+				cloneMinLinesKey:         6,
+				massThresholdKey:         30.5,
+				erosionIncludeTestsKey:   true,
+				verbosityIncludeTestsKey: true,
 			},
 		},
 		{
 			name: "string settings",
 			conf: map[string]any{
-				"complexity-threshold":    "12",
-				"clone-min-lines":         "6",
-				"mass-threshold":          "30.5",
-				"erosion-include-tests":   "true",
-				"verbosity-include-tests": "true",
+				complexityThresholdKey:   "12",
+				cloneMinLinesKey:         "6",
+				massThresholdKey:         "30.5",
+				erosionIncludeTestsKey:   "true",
+				verbosityIncludeTestsKey: "true",
 			},
 		},
 		{name: "unknown setting", conf: map[string]any{"unknown": 1}, wantErr: true},
 		{name: "non-map config", conf: 1, wantErr: true},
 		{name: "non-string key", conf: map[int]any{1: 2}, wantErr: true},
-		{name: "non-numeric value", conf: map[string]any{"mass-threshold": true}, wantErr: true},
-		{name: "nil numeric value", conf: map[string]any{"mass-threshold": nil}, wantErr: true},
-		{name: "non-boolean value", conf: map[string]any{"verbosity-include-tests": 1}, wantErr: true},
-		{name: "nil boolean value", conf: map[string]any{"verbosity-include-tests": nil}, wantErr: true},
-		{name: "fractional complexity", conf: map[string]any{"complexity-threshold": 1.5}, wantErr: true},
-		{name: "negative mass", conf: map[string]any{"mass-threshold": -1}, wantErr: true},
-		{name: "zero clone lines", conf: map[string]any{"clone-min-lines": 0}, wantErr: true},
+		{name: "non-numeric value", conf: map[string]any{massThresholdKey: true}, wantErr: true},
+		{name: "nil numeric value", conf: map[string]any{massThresholdKey: nil}, wantErr: true},
+		{name: "non-boolean value", conf: map[string]any{verbosityIncludeTestsKey: 1}, wantErr: true},
+		{name: "nil boolean value", conf: map[string]any{verbosityIncludeTestsKey: nil}, wantErr: true},
+		{name: "fractional complexity", conf: map[string]any{complexityThresholdKey: 1.5}, wantErr: true},
+		{name: "negative mass", conf: map[string]any{massThresholdKey: -1}, wantErr: true},
+		{name: "zero clone lines", conf: map[string]any{cloneMinLinesKey: 0}, wantErr: true},
 	}
 
 	for _, testCase := range tests {

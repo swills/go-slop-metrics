@@ -7,11 +7,13 @@ import (
 	"github.com/swills/go-slop-metrics/internal/source"
 )
 
+// DefaultCloneMinLines sets the minimum source lines in a clone candidate.
 const (
 	DefaultCloneMinLines = 5
 	RulesetVersion       = "1"
 )
 
+// KindClone identifies findings from duplicate syntax.
 const (
 	KindClone   = "clone"
 	KindRule    = "rule"
@@ -78,6 +80,7 @@ func summarize(files []source.File, findings []Finding) Report {
 	}
 
 	report := Report{
+		Verbosity:         0,
 		Findings:          findings,
 		RulesetVersion:    RulesetVersion,
 		TotalLOC:          totalLOC(files),
@@ -132,7 +135,7 @@ func sortFindings(findings []Finding) {
 	}
 }
 
-func findingLess(left *Finding, right *Finding) bool {
+func findingLess(left, right *Finding) bool {
 	if left.Path != right.Path {
 		return left.Path < right.Path
 	}

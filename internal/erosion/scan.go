@@ -25,7 +25,9 @@ func Scan(paths []string, options ScanOptions) ([]Function, error) {
 
 // AnalyzeFiles measures functions in parsed source files.
 func AnalyzeFiles(files []source.File) []Function {
-	functions := make([]Function, 0, len(files)*4)
+	const estimatedFunctionsPerFile = 4
+
+	functions := make([]Function, 0, len(files)*estimatedFunctionsPerFile)
 	for _, file := range files {
 		functions = append(functions, AnalyzeFile(file.FileSet, file.AST, file.Source)...)
 	}

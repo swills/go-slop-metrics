@@ -88,7 +88,7 @@ func TestScanDeduplicatesInputFiles(t *testing.T) {
 	}
 }
 
-func writeSource(t *testing.T, path string, source string) {
+func writeSource(t *testing.T, path, source string) {
 	t.Helper()
 
 	err := os.MkdirAll(filepath.Dir(path), 0o750)

@@ -13,6 +13,7 @@ import (
 	sourcemetadata "github.com/swills/go-slop-metrics/internal/source"
 )
 
+// DefaultComplexityThreshold is the highest complexity excluded from the erosion numerator.
 const DefaultComplexityThreshold = 10
 
 // Function contains the measurements for one function or method.
@@ -98,6 +99,10 @@ func Complexity(function ast.Node) int {
 // Summarize calculates erosion for a collection of measured functions.
 func Summarize(functions []Function, threshold int) Report {
 	report := Report{
+		Erosion:             0,
+		TotalMass:           0,
+		HighComplexityMass:  0,
+		HighComplexityCount: 0,
 		FunctionCount:       len(functions),
 		ComplexityThreshold: threshold,
 		Functions:           functions,
@@ -125,6 +130,7 @@ type complexityVisitor struct {
 	complexity int
 }
 
+// Visit counts decision points while walking a function body.
 func (visitor *complexityVisitor) Visit(node ast.Node) ast.Visitor {
 	if visitor.isNestedFunction(node) {
 		return nil

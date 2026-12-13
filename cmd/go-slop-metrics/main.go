@@ -1,3 +1,4 @@
+// Command go-slop-metrics measures verbosity and structural erosion in Go source.
 package main
 
 import (

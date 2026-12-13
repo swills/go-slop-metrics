@@ -15,6 +15,7 @@ import (
 	"github.com/swills/go-slop-metrics/internal/verbosity"
 )
 
+// ErrInvalidCloneMinimum indicates that the clone size is less than one line.
 var (
 	ErrInvalidCloneMinimum = errors.New("clone minimum lines must be positive")
 	ErrNegativeThreshold   = errors.New("complexity threshold must not be negative")
@@ -242,7 +243,7 @@ func writeFunctions(output io.Writer, report erosion.Report) error {
 	return nil
 }
 
-func compareFunctionMass(left erosion.Function, right erosion.Function) int {
+func compareFunctionMass(left, right erosion.Function) int {
 	if left.Mass < right.Mass {
 		return 1
 	}

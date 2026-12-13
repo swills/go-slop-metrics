@@ -31,6 +31,7 @@ type File struct {
 // Scan discovers and parses Go source files under paths.
 func Scan(paths []string, options Options) ([]File, error) {
 	state := scanState{
+		files:   nil,
 		options: options,
 		seen:    make(map[string]struct{}),
 	}
@@ -147,7 +148,7 @@ func (state *scanState) scanFile(path string) error {
 	return nil
 }
 
-func skipDirectory(root string, path string, entry fs.DirEntry) error {
+func skipDirectory(root, path string, entry fs.DirEntry) error {
 	if path == root {
 		return nil
 	}
